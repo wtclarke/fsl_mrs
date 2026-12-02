@@ -95,6 +95,7 @@ authors = ["Saad Jbabdi <saad@fmrib.ox.ac.uk>", "William Clarke <william.clarke@
 channels = ["https://fsl.fmrib.ox.ac.uk/fsldownloads/fslconda/public/", "conda-forge"]
 name = "fsl_mrs"
 platforms = ["linux-64", "linux-aarch64", "osx-arm64", "osx-64", "win-64"]
+requires-pixi = ">=0.68,<1.0"
 
 [tool.pixi.feature.py311.dependencies]
 python = "3.11.*"

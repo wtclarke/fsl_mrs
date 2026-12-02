@@ -48,6 +48,9 @@ stages:
   - fsl-ci-test
   - fsl-ci-deploy
 
+variables:
+  PIXI_VERSION: v0.84.2
+
 ####################################
 # These anchors are used to restrict
 # when and where jobs are executed.
@@ -101,10 +104,10 @@ lockfile:
   tags:
     - docker
   before_script:
-    - curl -fsSL https://pixi.sh/install.sh | sh
+    - curl -fsSL https://pixi.sh/install.sh | PIXI_VERSION="$PIXI_VERSION" bash
     - export PATH="$HOME/.pixi/bin:$PATH"
   script:
-    - pixi install -e dev314 --locked
+    - pixi lock --check
 
 flake8:
   <<: *except_releases
@@ -114,7 +117,7 @@ flake8:
     - docker
   before_script:
     - python --version
-    - curl -fsSL https://pixi.sh/install.sh | sh
+    - curl -fsSL https://pixi.sh/install.sh | PIXI_VERSION="$PIXI_VERSION" bash
     - export PATH="$HOME/.pixi/bin:$PATH"
     - pixi install -e dev314 --frozen
   script:
@@ -134,7 +137,7 @@ flake8:
     - docker
   before_script:
     - mkdir -p failures
-    - curl -fsSL https://pixi.sh/install.sh | sh
+    - curl -fsSL https://pixi.sh/install.sh | PIXI_VERSION="$PIXI_VERSION" bash
     - export PATH="$HOME/.pixi/bin:$PATH"
     - pixi install -e "$PIXI_ENV" --frozen
   script:
@@ -193,7 +196,7 @@ fit-validate:
     - docker
   before_script:
     # Create an environment to work in
-    - curl -fsSL https://pixi.sh/install.sh | sh
+    - curl -fsSL https://pixi.sh/install.sh | PIXI_VERSION="$PIXI_VERSION" bash
     - export PATH="$HOME/.pixi/bin:$PATH"
     # Install all the FSL tools needed and get the git tags.
     - git config --global --add safe.directory /builds/wclarke/fsl_mrs
@@ -214,7 +217,7 @@ fit-validate:
     - git config --global user.name "wtclarke"
     - git config --global user.email "william.clarke@ndcn.ox.ac.uk"
     - git checkout -b "fsl_mrs_updates_${FSL_MRS_VERSION}" main
-    - python ../validation/mrs_challenge.py --mh_samples 20 results $FSL_MRS_VERSION
+    - pixi run -e dev314 python ../validation/mrs_challenge.py --mh_samples 20 results $FSL_MRS_VERSION
     - ls results/fsl_mrs_newton
     - git add *
     - git commit -m "Results for FSL-MRS ${FSL_MRS_VERSION}"
@@ -240,7 +243,7 @@ pages:
   tags:
     - docker
   before_script:
-    - curl -fsSL https://pixi.sh/install.sh | sh
+    - curl -fsSL https://pixi.sh/install.sh | PIXI_VERSION="$PIXI_VERSION" bash
     - export PATH="$HOME/.pixi/bin:$PATH"
     - pixi install -e docs --frozen
   script:

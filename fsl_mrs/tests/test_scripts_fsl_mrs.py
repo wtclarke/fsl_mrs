@@ -46,6 +46,8 @@ def test_fsl_mrs(tmp_path):
     assert (tmp_path / 'basis').is_dir()
     assert (tmp_path / 'h2o.nii.gz').is_file()
     assert (tmp_path / 'quantification_info.csv').is_file()
+    assert (tmp_path / 'correlation_matrix.csv').is_file()
+    assert (tmp_path / 'correlation_matrix_metabs.csv').is_file()
 
     # read concentrations.csv and check that 'old_WRONG_molality' column does not exist
     concs = pd.read_csv(tmp_path / 'concentrations.csv')
