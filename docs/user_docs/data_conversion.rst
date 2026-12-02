@@ -99,6 +99,7 @@ Conversion for Philips SDAT/SPAR files.
 Optional arguments:
 
 -t/--tags allows the user to specify the dimension tags for each of the higher dimensions (up to three).
+
 -s/--shape allows the user to perform Numpy style reshaping of multiple transients. By default (without specifying a shape) all transients will be listed in a single 5th dimension.
 
 Philips (data/list)

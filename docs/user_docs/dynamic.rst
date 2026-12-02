@@ -151,6 +151,7 @@ Type :code:`fsl_dynmrs --help` to get the full set of available options.
 :code:`--report`
     Generate an HTML report of the fitting.
 
-**Note**: :code:`fsl_dynmrs` is also available with fslpy:
-::
-    from fsl.wrappers import fsl_dynmrs
+.. note::
+    :code:`fsl_dynmrs` is also available with fslpy:
+    ::
+        from fsl.wrappers import fsl_dynmrs
