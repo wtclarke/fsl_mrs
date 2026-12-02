@@ -426,6 +426,48 @@ def main():
         res.calculateConcScaling(mrs, internal_reference=args.internal_ref, verbose=args.verbose,
                                  wrong_molality=args.export_old_wrong_molality)
 
+    # Save correlation matrix diagnostics
+    #   correlation_matrix.csv        : full parameter correlation (if available)
+    #   correlation_matrix_metabs.csv : metabolite-only subset (if >=2 metabs)
+
+    _param_names = (
+        getattr(res, 'params_names', None)
+        or getattr(res, 'names', None)
+        or [f'p{i}' for i in range(len(res.params))]
+    )
+    _n = len(_param_names)
+
+    _corr = getattr(res, 'mcmc_cor', None)
+    if _corr is None:
+        _corr = getattr(res, 'corr', None)
+
+    if _corr is not None:
+        import numpy as np
+        import pandas as pd
+        _corr = np.asarray(_corr)
+        if _corr.ndim == 2 and min(_corr.shape) >= _n and _n >= 1:
+            _corr = _corr[:_n, :_n]
+            _df = pd.DataFrame(_corr, index=_param_names, columns=_param_names)
+            _df.to_csv(args.output / 'correlation_matrix.csv')
+
+            # Metabolite-only subset (only if at least 2 metabolites present in the fitting)
+            def _is_metab(name):
+                return not (
+                    name.startswith('gamma_')
+                    or name.startswith('sigma_')
+                    or name.startswith('eps_')
+                    or name.startswith('Phi')
+                    or name.startswith('B_real_')
+                    or name.startswith('B_imag_')
+                )
+
+            _metab_idx = [i for i, nm in enumerate(_param_names) if _is_metab(nm)]
+            if len(_metab_idx) >= 2:
+                _cm = _corr[np.ix_(_metab_idx, _metab_idx)]
+                _mn = [_param_names[i] for i in _metab_idx]
+                pd.DataFrame(_cm, index=_mn, columns=_mn).to_csv(
+                    args.output / 'correlation_matrix_metabs.csv')
+
     # Combine metabolites.
     if args.combine is not None:
         res.combine(args.combine)

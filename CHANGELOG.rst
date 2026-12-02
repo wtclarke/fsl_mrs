@@ -1,5 +1,9 @@
 This document contains the FSL-MRS release history in reverse chronological order.
 
+3.0.1 (Wednesday 2nd December 2026)
+-----------------------------------
+- `fsl_mrs` stores correlation matrix in file.
+
 3.0.0 (Monday 9th November 2026)
 --------------------------------
 - Restructured code to utilise `Axes` class from nifti-mrs-tools.
