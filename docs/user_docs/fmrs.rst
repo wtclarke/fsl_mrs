@@ -130,6 +130,7 @@ Inputs to fmrs_stats
 
     This must also be formatted as a VEST file.
 
-**Note**: :code:`fmrs_stats` is also available with fslpy:
-::
-    from fsl.wrappers import fmrs_stats
+.. note::
+    :code:`fmrs_stats` is also available with fslpy:
+    ::
+        from fsl.wrappers import fmrs_stats
