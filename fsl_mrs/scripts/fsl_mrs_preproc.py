@@ -55,7 +55,10 @@ def main():
                                ' (used during coil combination, optional).')
     optional.add_argument('--target', type=str,
                           default=None, metavar='<str>',
-                          help='Target data for cross-correlation alignment.')
+                          help='Target data for cross-correlation alignment to basis set.')
+    optional.add_argument('--align-xcorr', action="store_true",
+                          help='Perform dynamic alignment using cross correlation, requires target. '
+                               'Dangerous for low-to-medium SNR data. Check report outputs.')
     optional.add_argument('--fmrs', action="store_true",
                           help='Preprocessing for fMRS, automatically sets noremoval and noaverage arguments')
     optional.add_argument('--noremoval', action="store_false", dest='unlike',
@@ -275,7 +278,7 @@ def main():
 
     if args.align:
         verbose_print('... Align Dynamics (1st iteration) ...')
-        if args.target:
+        if args.target and args.align_xcorr:
             supp_data = nifti_mrs_proc.align(
                 supp_data,
                 'DIM_DYN',
@@ -325,7 +328,7 @@ def main():
         # After removal repeat frequency and phase align the FIDs
         if args.align:
             verbose_print('... Align Dynamics (2nd iteration) ...')
-            if args.target:
+            if args.target and args.align_xcorr:
                 supp_data = nifti_mrs_proc.align(
                     supp_data,
                     'DIM_DYN',
@@ -379,6 +382,9 @@ def main():
         ref_data = nifti_mrs_proc.truncate_or_pad(ref_data, -trunc_amount, 'first')
         if args.quant is not None:
             quant_data = nifti_mrs_proc.truncate_or_pad(quant_data, -trunc_amount, 'first')
+        if args.target:
+            # Truncate at last point as we presume the input from basis2spec has no first order phase already
+            target_data = nifti_mrs_proc.truncate_or_pad(target_data, -trunc_amount, 'last')
 
     # HLSVD
     if args.remove_water or args.hlsvd:
@@ -389,22 +395,33 @@ def main():
         hlsvdlimits = [-0.25, 0.25]
         supp_data = nifti_mrs_proc.remove_peaks(supp_data, hlsvdlimits, limit_units='ppm', report=report_dir)
 
-    # Apply shift to reference
-    verbose_print('... Shifting tCr to 3.027 ...')
-    supp_data = nifti_mrs_proc.shift_to_reference(
-        supp_data,
-        3.027,
-        (2.9, 3.1),
-        use_avg=not args.average,
-        report=report_dir)
+    # Align / phase to basis et or target value
+    if args.target:
+        # Align using target
+        supp_data = nifti_mrs_proc.align(
+            supp_data,
+            method='xcorr',
+            target=target_data,
+            report=report_dir,
+            ppmlim=args.align_limits)
+    else:
+        # Apply shift to reference
+        verbose_print('... Shifting tCr to 3.027 ...')
+        supp_data = nifti_mrs_proc.shift_to_reference(
+            supp_data,
+            3.027,
+            (2.9, 3.1),
+            use_avg=not args.average,
+            report=report_dir)
 
-    # Apply phasing based on a single peak (tCr)
-    verbose_print('... Phasing on tCr ...')
-    supp_data = nifti_mrs_proc.phase_correct(
-        supp_data,
-        (2.9, 3.1),
-        use_avg=not args.average,
-        report=report_dir)
+        # Apply phasing based on a single peak (tCr)
+        verbose_print('... Phasing on tCr ...')
+        supp_data = nifti_mrs_proc.phase_correct(
+            supp_data,
+            (2.9, 3.1),
+            use_avg=not args.average,
+            report=report_dir)
+
     if args.quant is not None:
         final_wref = nifti_mrs_proc.phase_correct(quant_data, (4.55, 4.7), hlsvd=False, report=report_dir)
     else:

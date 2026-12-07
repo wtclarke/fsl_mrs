@@ -61,9 +61,14 @@ def test_basis2spec(monkeypatch, tmp_path, extra_args, linewidth, ignore):
     result = _run_basis2spec(monkeypatch, output, extra_args)
     expected = _expected_output(linewidth, ignore)
     reference = read_FID(reference_path)
+    api_result = basis2spec.basis2spec(
+        basis_path, reference, linewidth=linewidth, ignore=ignore)
 
     assert output.is_file()
     assert result.shape == expected.shape
     assert result.shape[3] == reference.shape[3]
     assert result.bandwidth == reference.bandwidth
     assert np.allclose(result[:], expected[:])
+    assert api_result.shape == result.shape
+    assert api_result.bandwidth == result.bandwidth
+    np.testing.assert_allclose(api_result[:], result[:])

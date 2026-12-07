@@ -393,7 +393,8 @@ def align(
                 dd.T,
                 data.axes,
                 ppmlim=ppmlim,
-                target=target)
+                target=target,
+                zpad_factor=5)
 
             if dim == 'all':
                 aligned_obj[idx], eps, phi = out[0].T.reshape(original_shape), out[1], out[2]
@@ -403,22 +404,36 @@ def align(
             raise ValueError('Method must either be "specreg" or "xcorr".')
 
         if (figure or report) and (report_all or first_index(idx)):
-            from fsl_mrs.utils.preproc.align import phase_freq_align_report
             if dim == 'all':
                 output_for_report = aligned_obj[idx].reshape(original_shape[0], -1)
             else:
                 output_for_report = aligned_obj[idx]
             in_mrs = [MRS.from_axes(fid, data.axes) for fid in dd.T]
             out_mrs = [MRS.from_axes(fid, data.axes) for fid in output_for_report.T]
-            fig = phase_freq_align_report(in_mrs,
-                                          out_mrs,
-                                          phi,
-                                          eps,
-                                          ppmlim=ppmlim,
-                                          html=report)
-            if figure:
-                for ff in fig:
-                    ff.show()
+
+            if method == 'xcorr' and len(in_mrs) == 1:
+                from fsl_mrs.utils.preproc.general import generic_report
+                fig = generic_report(
+                    in_mrs[0],
+                    out_mrs[0],
+                    function='Cross correlation alignment',
+                    ppmlim=ppmlim,
+                    html=report
+                )
+                if figure:
+                    fig.show()
+            else:
+                from fsl_mrs.utils.preproc.align import phase_freq_align_report
+                fig = phase_freq_align_report(
+                    in_mrs,
+                    out_mrs,
+                    phi,
+                    eps,
+                    ppmlim=ppmlim,
+                    html=report)
+                if figure:
+                    for ff in fig:
+                        ff.show()
 
     # Update processing prov
     processing_info = f'{__name__}.align, '
