@@ -148,6 +148,8 @@ nifti-mrs = ">=1.4.1,<2.0.0"
 dask-core = ">=2025,<2026"
 dask-jobqueue = ">=0.9.0"
 fsl-denmatsim = ">=2.0.0"
+ipykernel = ">=7.4.0,<8"
+nbformat = ">=5.11.1,<6"
 
 [tool.pixi.feature.dev.dependencies]
 pytest = "*"

@@ -30,7 +30,7 @@ fsl_mrs_proc operation	 Description
 ======================= ==============================================================
 coilcombine	         Combine individual coils of receiver phased array.
 average             	 Average FIDs, with optional complex weighting.	
-align               	 Phase and frequency align FIDs using spectral registration.
+align               	 Phase and frequency align FIDs using spectral registration or cross-correlation.
 align-diff	         Phase and frequency align sub-spectra for differencing.
 ecc  	                 Eddy current correction using a water phase reference scan.
 remove	                 Remove peak (typically residual water) using HLSVD.
@@ -96,6 +96,49 @@ The :code:`--ecc` option should be used to provide water reference data for eddy
 
 :code:`fsl_mrs_preproc_edit` performs the same purpose for edited SVS data.
 
+
+Aligning SVS data to a basis set
+--------------------------------
+
+:code:`basis2spec` combines the basis signals at default metabolite concentrations to
+produce a noiseless NIfTI-MRS spectrum. The :code:`--reference` file supplies the
+bandwidth and number of time-domain points. Its signal values are unused.
+
+Run these commands from ``example_usage`` after completing the earlier steps
+in ``Example SVS processing - command-line.ipynb``. The reference is the coil-combined,
+eddy-current-corrected metabolite data after truncation. Generate the ideal
+spectrum, inspect it with :code:`mrs_tools vis`, and use it as the reference for
+cross-correlation alignment of the residual-water-removed data. The alignment
+estimates a global frequency shift and zero-order phase correction.
+
+.. code-block:: bash
+
+    basis2spec --basis example_data/steam_11ms \
+        --reference fsl_mrs_proc/steam_metab_comb_ecc.nii.gz \
+        --output fsl_mrs_proc/ideal
+    mrs_tools vis fsl_mrs_proc/ideal.nii.gz --save basis2spec_ideal.png
+    fsl_mrs_proc align --file fsl_mrs_proc/steam_metab_comb_ecc_hlsvd.nii.gz \
+        --reference fsl_mrs_proc/ideal.nii.gz --method xcorr \
+        --output fsl_mrs_proc -r --filename metab
+
+.. figure:: data/basis2spec_ideal.png
+   :alt: Ideal STEAM spectrum plotted against chemical shift in ppm
+
+   Noiseless spectrum generated from the 11 ms STEAM basis set in the SVS example.
+
+For the all-in-one :code:`fsl_mrs_preproc` workflow, generate the ideal spectrum
+with a reference that matches the input sampling before truncation.
+:code:`fsl_mrs_preproc` truncates the target internally when
+:code:`--truncate-fid` is used. Pass the ideal spectrum with :code:`--target`
+to align the processed metabolite data.
+
+.. code-block:: bash
+
+    basis2spec --basis example_data/steam_11ms \
+        --reference data/steam_wref_comb_raw.nii.gz --output data/ideal
+    fsl_mrs_preproc --output fsl_mrs_preproc_simple \
+        --data data/steam_metab_raw.nii.gz --reference data/steam_wref_comb_raw.nii.gz \
+        --remove-water --truncate-fid 1 --target data/ideal.nii.gz --report
 
 Python & Interactive Interface
 ------------------------------
