@@ -335,6 +335,10 @@ def main():
         hlsvdlimits = [-0.25, 0.25]
         supp_data = nifti_mrs_proc.remove_peaks(supp_data, hlsvdlimits, limit_units='ppm', report=report_dir)
 
+    # if neither is set, then read the points before echo from the header
+    if not (args.leftshift or args.truncate_fid) and 'AcquisitionStartTime' in supp_data.hdr_ext:
+        args.truncate_fid = round(supp_data.hdr_ext['AcquisitionStartTime'] / supp_data.dwelltime)
+
     if args.leftshift or args.truncate_fid:
         verbose_print('... Truncation ...')
         trunc_amount = args.truncate_fid if args.truncate_fid else args.leftshift
