@@ -556,7 +556,7 @@ class FitRes:
                 all_df.append(df)
 
             df = pd.concat(all_df)
-            df.reset_index(inplace=True)
+            df = df.reset_index()
 
         elif what == 'qc':
 
@@ -589,7 +589,7 @@ class FitRes:
         elif what == 'parameters-mh':
             df = self.fitResults.T
             df.index.name = 'parameter'
-            df.reset_index(inplace=True)
+            df = df.reset_index()
 
         df.to_csv(filename, index=False, header=True)
 

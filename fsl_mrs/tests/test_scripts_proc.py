@@ -518,7 +518,7 @@ def test_align_xcorr(svs_data, mrsi_data, tmp_path):
                            '--output', tmp_path,
                            '--filename', 'tmp2',
                            '--method', 'xcorr',
-                           '--reference', str(tmp_path / 'target.nii.gz')])
+                           '--target', str(tmp_path / 'target.nii.gz')])
 
     # Load result for comparison
     data = read_FID(op.join(tmp_path, 'tmp2.nii.gz'))

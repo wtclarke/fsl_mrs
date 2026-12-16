@@ -118,7 +118,7 @@ estimates a global frequency shift and zero-order phase correction.
         --output fsl_mrs_proc/ideal
     mrs_tools vis fsl_mrs_proc/ideal.nii.gz --save basis2spec_ideal.png
     fsl_mrs_proc align --file fsl_mrs_proc/steam_metab_comb_ecc_hlsvd.nii.gz \
-        --reference fsl_mrs_proc/ideal.nii.gz --method xcorr \
+        --target fsl_mrs_proc/ideal.nii.gz --method xcorr \
         --output fsl_mrs_proc -r --filename metab
 
 .. figure:: data/basis2spec_ideal.png
@@ -190,7 +190,7 @@ fsl_mrs_proc subcommand specifics
         Takes a file as input (:code:`--file`) and takes the mean across across a certain dimension (:code:`--dim`, either a NIfTI-MRS tag or dim index (5, 6, 7).
 
 3. align (phase-frequency alignment) 
-        Takes a list of files (:code:`--file`) and aligns each FID to the FID nearest to the mean, or to a single passed reference FID (:code:`--reference`). The ppm range can be defined (:code:`--ppm`, default = 0.2->4.2 ppm). 
+        Takes a list of files (:code:`--file`) and aligns each FID to the FID nearest to the mean, or to a single passed reference FID (:code:`--reference` or :code:`--target`). The ppm range can be defined (:code:`--ppm`, default = 0.2->4.2 ppm). 
 
 4. ecc (eddy current correction) 
         Takes either a single file or list of files (:code:`--file`) and applies eddy current correction based on the phase of a water reference scan (:code:`--reference`, supplied either as a single reference or list of same length as :code:`--files`). The reference must have experienced the same eddy current effects (i.e. same gradients). 
