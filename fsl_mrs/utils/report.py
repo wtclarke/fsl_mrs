@@ -103,7 +103,7 @@ def svs_indiv_plot(mrs, res):
 def svs_table_tissue_quant(res):
     """Quantification information table"""
     quant_df = res.concScalings['quant_info'].summary_table
-    quant_df.reset_index(inplace=True)
+    quant_df = quant_df.reset_index()
     tab = plotting.create_table(quant_df)
     fig = go.Figure(data=[tab])
     fig.update_layout(height=100, margin=dict(l=0, r=0, t=0, b=0))
@@ -431,7 +431,7 @@ def dyn_corr(dynres):
 def dyn_free_parameter_summaries(dynres, category):
     """Summary table of mapped parameters"""
     collected_result = dynres.collected_results()[category]
-    collected_result.reset_index(inplace=True)
+    collected_result = collected_result.reset_index()
     tab = plotting.create_table(collected_result)
     fig = go.Figure(data=[tab])
     fig.update_layout(height=100, margin=dict(l=0, r=0, t=0, b=0))
@@ -441,7 +441,7 @@ def dyn_free_parameter_summaries(dynres, category):
 def dyn_free_parameter_uncertainties(dynres):
     """Summary table of free parameter SDs"""
     df = pd.concat((dynres.mean_free, dynres.std_free), axis=1, keys=['mean', 'sd'])
-    df.reset_index(inplace=True)
+    df = df.reset_index()
     tab = plotting.create_table(df)
     fig = go.Figure(data=[tab])
     fig.update_layout(height=100, margin=dict(l=0, r=0, t=0, b=0))

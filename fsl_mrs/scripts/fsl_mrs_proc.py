@@ -113,7 +113,7 @@ def main():
                              default=(0.2, 4.2),
                              help='ppm limits of alignment window'
                                   ' (default=0.2->4.2)')
-    align_group.add_argument('--reference', type=str, required=False,
+    align_group.add_argument('--reference', '--target', type=str, required=False,
                              help='Align to this reference data, in NIFTI-MRS format.')
     align_group.add_argument(
         '--method',

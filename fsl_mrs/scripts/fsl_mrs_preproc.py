@@ -375,6 +375,10 @@ def main():
     if args.quant is not None:
         quant_data = nifti_mrs_proc.ecc(quant_data, quant_data)
 
+    # if neither is set, then read the points before echo from the header
+    if not (args.leftshift or args.truncate_fid) and 'AcquisitionStartTime' in supp_data.hdr_ext:
+        args.truncate_fid = round(supp_data.hdr_ext['AcquisitionStartTime'] / supp_data.dwelltime)
+
     if args.leftshift or args.truncate_fid:
         verbose_print('... Truncation ...')
         trunc_amount = args.truncate_fid if args.truncate_fid else args.leftshift

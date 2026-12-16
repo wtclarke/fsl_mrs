@@ -15,7 +15,7 @@ def splash(logo='mrs'):
        These logos were generated using the tool from http://patorjk.com
        Font Name: Standard
     """
-    logo_mrs = """
+    logo_mrs = r"""
      _____ ____  _          __  __ ____  ____  
     |  ___/ ___|| |        |  \/  |  _ \/ ___| 
     | |_  \___ \| |   _____| |\/| | |_) \___ \ 
@@ -23,7 +23,7 @@ def splash(logo='mrs'):
     |_|   |____/|_____|    |_|  |_|_| \_\____/                                             
 
     """
-    logo_mrsi = """
+    logo_mrsi = r"""
      _____ ____  _          __  __ ____  ____ ___ 
     |  ___/ ___|| |        |  \/  |  _ \/ ___|_ _|
     | |_  \___ \| |   _____| |\/| | |_) \___ \| | 

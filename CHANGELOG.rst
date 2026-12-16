@@ -1,5 +1,11 @@
 This document contains the FSL-MRS release history in reverse chronological order.
 
+3.0.2 (Wednesday 16th December 2026)
+------------------------------------
+- Updated SVS preprocessing notebook with basis-guided phase and frequency alignment.
+- `fsl_mrs_proc align` recognises both ``--target`` and ``--reference`` as arguments for alignment target.
+- `fsl_mrs_preproc` and `fsl_mrs_preproc_edit` set truncation points based on 'AcquisitionStartTime' field if exists and not set by user.
+
 3.0.1 (Wednesday 2nd December 2026)
 -----------------------------------
 - `fsl_mrs` stores correlation matrix in file.
